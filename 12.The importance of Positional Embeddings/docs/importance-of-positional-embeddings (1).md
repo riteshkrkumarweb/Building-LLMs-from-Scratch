@@ -2,19 +2,7 @@
 
 
 
-## 1. Learning objectives
-
-By the end of this lecture, you should be able to:
-
-1. Explain the difference between token embeddings and positional embeddings.
-2. Explain why token embeddings alone do not tell a model where a token appears in a sequence.
-3. Distinguish absolute positional embeddings from relative positional embeddings.
-4. Understand why token and positional embeddings must have the same embedding dimension when they are added.
-5. Create token and positional embedding layers with `torch.nn.Embedding`.
-6. Track the tensor shapes from token IDs to final input embeddings.
-7. Explain how PyTorch broadcasting adds the same positional vectors to every sequence in a batch.
-
-## 2. Where positional embeddings fit in the LLM input pipeline
+##  Where positional embeddings fit in the LLM input pipeline
 
 The lecture reviews the steps that happen before the input is passed to the language model.
 
