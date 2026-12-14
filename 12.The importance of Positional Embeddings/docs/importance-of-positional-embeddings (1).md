@@ -1,7 +1,5 @@
 # The Importance of Positional Embeddings
 
-
-
 ##  Where positional embeddings fit in the LLM input pipeline
 
 The lecture reviews the steps that happen before the input is passed to the language model.
