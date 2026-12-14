@@ -1,6 +1,20 @@
-# Lecture 11: The Importance of Positional Embeddings
+# The Importance of Positional Embeddings
 
-##  Where positional embeddings fit in the LLM input pipeline
+
+
+## 1. Learning objectives
+
+By the end of this lecture, you should be able to:
+
+1. Explain the difference between token embeddings and positional embeddings.
+2. Explain why token embeddings alone do not tell a model where a token appears in a sequence.
+3. Distinguish absolute positional embeddings from relative positional embeddings.
+4. Understand why token and positional embeddings must have the same embedding dimension when they are added.
+5. Create token and positional embedding layers with `torch.nn.Embedding`.
+6. Track the tensor shapes from token IDs to final input embeddings.
+7. Explain how PyTorch broadcasting adds the same positional vectors to every sequence in a batch.
+
+## 2. Where positional embeddings fit in the LLM input pipeline
 
 The lecture reviews the steps that happen before the input is passed to the language model.
 
@@ -56,9 +70,9 @@ The lecture uses the example of related words such as **dog** and **puppy**, and
 
 For a vocabulary containing 50,257 tokens and an embedding dimension of 256, the token embedding matrix has the shape:
 
-\[
+$$
 50257 \times 256
-\]
+$$
 
 Each row stores the embedding vector for one token ID.
 
@@ -77,7 +91,7 @@ The token `cat` has the same token ID in both sequences. Therefore, the token em
 
 The token embedding layer by itself does not encode the position of a token in the input sequence. Positional embeddings supply this additional information.
 
-##  Why positional embeddings are needed
+## 3. Why positional embeddings are needed
 
 **Meaning:** Positional embeddings provide information about where a token occurs in a sequence.
 
@@ -87,33 +101,39 @@ The token embedding layer by itself does not encode the position of a token in t
 
 **Why it matters:** The order and relationships between tokens contribute to the meaning of a sentence. The lecture's central point is that a language model should receive positional information as well as token embeddings.
 
-##  Two types of positional embeddings
+## 4. Two types of positional embeddings
 
 The lecture introduces two broad types:
 
 1. Absolute positional embeddings
 2. Relative positional embeddings
 
-###  Absolute positional embeddings
+### 4.1 Absolute positional embeddings
 
 In absolute positional embeddings, each position in the input sequence has its own positional vector. That vector is added to the token embedding at that position.
 
-Suppose the token embedding for `cat` is represented by \(X\).
+Suppose the token embedding for `cat` is represented by $X$.
 
-- In one sequence, `cat` appears at position 2, whose positional vector is \(P_2\).
-- In another sequence, `cat` appears at position 5, whose positional vector is \(P_5\).
+- In one sequence, `cat` appears at position 2, whose positional vector is $P_2$.
+- In another sequence, `cat` appears at position 5, whose positional vector is $P_5$.
 
-The resulting vectors are:
+The resulting vectors are different because each position has its own positional vector:
 
-\[
-\text{Input embedding at position 2} = X + P_2
-\]
+**At position 2:**
 
-\[
-\text{Input embedding at position 5} = X + P_5
-\]
+$$
+\mathbf{E}_2 = \mathbf{X} + \mathbf{P}_2
+$$
 
-Although the token embedding \(X\) is the same, the final vectors differ because the positional vectors differ.
+**At position 5:**
+
+$$
+\mathbf{E}_5 = \mathbf{X} + \mathbf{P}_5
+$$
+
+Here, $\mathbf{E}$ represents the final input embedding, $\mathbf{X}$ is the token embedding for `cat`, and $\mathbf{P}_2$ / $\mathbf{P}_5$ are the positional embeddings for positions 2 and 5.
+
+Although the token embedding $X$ is the same, the final vectors differ because the positional vectors differ.
 
 #### Small illustrative example
 
@@ -138,7 +158,7 @@ For example:
 
 A 256-dimensional vector cannot be directly added element by element to a 128-dimensional vector. Therefore, the positional embedding dimension must match the token embedding dimension in this additive approach.
 
-###  Relative positional embeddings
+### 4.2 Relative positional embeddings
 
 Relative positional embeddings focus on the distance or relationship between tokens rather than only their exact absolute positions.
 
@@ -152,7 +172,7 @@ The lecture highlights these ideas:
 
 The lecture contrasts this with absolute positional embeddings, where each sequence position has its own positional vector.
 
-###  Absolute vs. relative positional embeddings
+### 4.3 Absolute vs. relative positional embeddings
 
 | Aspect | Absolute positional embeddings | Relative positional embeddings |
 |---|---|---|
@@ -163,7 +183,7 @@ The lecture contrasts this with absolute positional embeddings, where each seque
 
 **Important:** This table summarizes how the lecturer explains the two approaches. It is not intended as a complete comparison of every positional-encoding method used in modern language models.
 
-##  Positional embeddings in the Transformer and GPT examples
+## 5. Positional embeddings in the Transformer and GPT examples
 
 The lecture discusses two implementation ideas:
 
@@ -185,7 +205,7 @@ The lecture also emphasizes that token embeddings and positional embeddings are 
 
 The practical section uses a small setup inspired by GPT-2 dimensions so that the tensor operations are easier to understand.
 
-###  Configuration used in the lecture
+### 6.1 Configuration used in the lecture
 
 | Parameter | Value | Meaning |
 |---|---:|---|
@@ -198,15 +218,15 @@ The practical section uses a small setup inspired by GPT-2 dimensions so that th
 
 The lecturer notes that 256 is a smaller illustrative embedding size than the dimensions used by the GPT-2 model configurations discussed in the video. The purpose is to make the tensor dimensions manageable while demonstrating the same operations.
 
-###  What does the batch look like?
+### 6.2 What does the batch look like?
 
 A batch contains eight input sequences. Each sequence contains four token IDs.
 
 Therefore, the input token-ID tensor has the shape:
 
-\[
+$$
 (8, 4)
-\]
+$$
 
 Visual view:
 
@@ -229,7 +249,7 @@ Tensor shape: (8, 4)
 
 Each row is one sequence. Each column is one position within that sequence.
 
-###  Create the token embedding layer
+### 6.3 Create the token embedding layer
 
 The token embedding layer is a lookup table:
 
@@ -238,9 +258,9 @@ The token embedding layer is a lookup table:
 
 Its shape is:
 
-\[
+$$
 (50257, 256)
-\]
+$$
 
 PyTorch provides `torch.nn.Embedding` for this operation.
 
@@ -260,7 +280,7 @@ token_embedding_layer = nn.Embedding(
 
 **How the lookup works:** When the layer receives a token ID, it selects the corresponding row from its embedding matrix and returns that row's vector.
 
-###  Convert token IDs into token embeddings
+### 6.4 Convert token IDs into token embeddings
 
 Suppose the data loader returns a batch of input IDs with shape `(8, 4)`.
 
@@ -295,7 +315,7 @@ Why does the output have three dimensions?
 
 There are `8 × 4 = 32` token IDs in the batch. Each one is replaced by a vector containing 256 values.
 
-###  Create the positional embedding layer
+### 6.5 Create the positional embedding layer
 
 The positional embedding layer does not need one row for every vocabulary token. It needs one row for every position the model can receive in the current context window.
 
@@ -306,9 +326,9 @@ The context length in this example is four. Therefore, the positional embedding 
 
 Its shape is:
 
-\[
+$$
 (4, 256)
-\]
+$$
 
 ```python
 context_length = 4
@@ -320,7 +340,7 @@ position_embedding_layer = nn.Embedding(
 )
 ```
 
-###  Create position IDs and look up positional vectors
+### 6.6 Create position IDs and look up positional vectors
 
 The lecture uses `torch.arange` to create the position IDs.
 
@@ -344,7 +364,7 @@ torch.Size([4, 256])
 
 The result contains four positional vectors, each with 256 dimensions.
 
-###  Add token embeddings and positional embeddings
+### 6.7 Add token embeddings and positional embeddings
 
 We now have two tensors:
 
@@ -369,7 +389,7 @@ torch.Size([8, 4, 256])
 
 The resulting `input_embeddings` contain token information plus positional information. These are the input embeddings passed on to the language model in the lecture's pipeline.
 
-##  Understanding broadcasting
+## 7. Understanding broadcasting
 
 A common question is:
 
@@ -404,7 +424,7 @@ The same four positional vectors are added to every sequence in the batch:
 
 The positional vectors are shared across the eight sequences because each sequence uses the same position indices within the context window.
 
-##  A compact end-to-end PyTorch example
+## 8. A compact end-to-end PyTorch example
 
 The following example brings the narrated steps together. It reconstructs the implementation described in the transcript; it is not a verbatim copy of the speaker's notebook code.
 
@@ -515,7 +535,7 @@ input_embeddings = token_embeddings + position_embeddings
 
 This assumes that `train_loader` has already been created and that its input batch contains integer token IDs with a sequence length supported by `position_embedding_layer`.
 
-##  Understanding every tensor dimension
+## 9. Understanding every tensor dimension
 
 This is the most important numerical part of the lecture.
 
@@ -581,7 +601,7 @@ Broadcasting applies the `(4, 256)` positional tensor across the batch dimension
 
 The small decimal values in the lecture's diagrams are illustrative. The actual embedding values are initialized by the embedding layer and optimized during training.
 
-##  Key takeaways
+## 12. Key takeaways
 
 - Tokenization converts raw text into tokens, and tokens are mapped to token IDs.
 - Token embeddings convert token IDs into vectors that can carry learned token information.
@@ -624,7 +644,6 @@ Try to answer these without looking at the notes.
 10. The final input embeddings: token embeddings combined with positional embeddings.
 
 
-
 ## Final mental model
 
 Think of each token's final input vector as the combination of two pieces of information:
@@ -638,14 +657,13 @@ Input embedding       = Token information + position information
 
 For the implementation in this lecture:
 
-\[
+$$
 \boxed{\text{Input embeddings} = \text{Token embeddings} + \text{Positional embeddings}}
-\]
+$$
 
 The final tensor has the shape:
 
-\[
+$$
 \boxed{(8, 4, 256)}
-\]
+$$
 
-That is the central concept of Lecture 11.
