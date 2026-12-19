@@ -75,8 +75,7 @@ For this example, treat each displayed word as one token to keep the notation si
 
 Let the six input embeddings be:
 
-\[
-X = \begin{bmatrix}
+$$X = \begin{bmatrix}
 \mathbf{x}_1^T \\
 \mathbf{x}_2^T \\
 \mathbf{x}_3^T \\
@@ -84,28 +83,25 @@ X = \begin{bmatrix}
 \mathbf{x}_5^T \\
 \mathbf{x}_6^T
 \end{bmatrix}
-\]
-
+$$
 The notation is:
 
 | Symbol | Meaning |
 |---|---|
-| \(\mathbf{x}_i\) | Embedding vector at token position \(i\) |
-| \(\mathbf{x}_i\) as query | The token embedding currently being used to calculate attention |
-| \(e_{ij}\) | Attention score between query \(\mathbf{x}_i\) and input embedding \(\mathbf{x}_j\) |
-| \(a_{ij}\) | Normalized attention weight for input position \(j\), given query position \(i\) |
-| \(\mathbf{z}_i\) | Context vector produced for query position \(i\) |
-| \(n\) | Number of tokens in the sequence |
-| \(d\) | Embedding dimension |
+| $\mathbf{x}_i$ | Embedding vector at token position $i$ |
+| $\mathbf{x}_i$ as query | The token embedding currently being used to calculate attention |
+| $e_{ij}$ | Attention score between query $\mathbf{x}_i$ and input embedding $\mathbf{x}_j$ |
+| $a_{ij}$ | Normalized attention weight for input position $j$, given query position $i$ |
+| $\mathbf{z}_i$ | Context vector produced for query position $i$ |
+| $n$ | Number of tokens in the sequence |
+| $d$ | Embedding dimension |
 
 For a small numerical demonstration, use three dimensions per embedding. This is only to make the tensor operations easy to inspect. Real language-model embeddings generally have many more dimensions.
 
 The input matrix therefore has shape:
 
-\[
-X \in \mathbb{R}^{6 \times 3}
-\]
-
+$$X \in \mathbb{R}^{6 \times 3}
+$$
 Each row represents one token; each column represents one embedding dimension.
 
 ## 4. The Three-Step Attention Workflow
@@ -125,20 +121,16 @@ flowchart TD
 
 In compact form:
 
-\[
-\boxed{\text{Embeddings} \rightarrow \text{Scores} \rightarrow \text{Weights} \rightarrow \text{Context}}
-\]
-
+$$\boxed{\text{Embeddings} \rightarrow \text{Scores} \rightarrow \text{Weights} \rightarrow \text{Context}}
+$$
 ## 5. Step 1: Select a Query
 
 A **query** is the token representation for which we want to calculate a context vector.
 
 For example, `journey` is the second token, so its embedding is:
 
-\[
-\mathbf{q} = \mathbf{x}_2
-\]
-
+$$\mathbf{q} = \mathbf{x}_2
+$$
 The goal is to find how much information this query should receive from every input embedding in the sequence.
 
 The same operation can later be repeated with `your`, `starts`, `with`, `one`, and `step` as the query.
@@ -149,14 +141,11 @@ An attention score measures the relationship between the selected query and an i
 
 In this simplified method, calculate the score using a dot product:
 
-\[
-e_{2j} = \mathbf{x}_2^T\mathbf{x}_j
-\]
-
+$$e_{2j} = \mathbf{x}_2^T\mathbf{x}_j
+$$
 For the six-token sequence, the scores for the `journey` query are:
 
-\[
-\mathbf{e}_2 = \begin{bmatrix}
+$$\mathbf{e}_2 = \begin{bmatrix}
 \mathbf{x}_2^T\mathbf{x}_1 &
 \mathbf{x}_2^T\mathbf{x}_2 &
 \mathbf{x}_2^T\mathbf{x}_3 &
@@ -164,19 +153,16 @@ For the six-token sequence, the scores for the `journey` query are:
 \mathbf{x}_2^T\mathbf{x}_5 &
 \mathbf{x}_2^T\mathbf{x}_6
 \end{bmatrix}
-\]
-
+$$
 This produces one score for each input token.
 
 ### Why use the dot product?
 
-For two vectors \(\mathbf{a}\) and \(\mathbf{b}\):
+For two vectors $\mathbf{a}$ and $\mathbf{b}$:
 
-\[
-\mathbf{a}^T\mathbf{b} = \|\mathbf{a}\|\,\|\mathbf{b}\|\cos(\theta)
-\]
-
-where \(\theta\) is the angle between the vectors.
+$$\mathbf{a}^T\mathbf{b} = \|\mathbf{a}\|\,\|\mathbf{b}\|\cos(\theta)
+$$
+where $\theta$ is the angle between the vectors.
 
 When two vectors point in similar directions, their dot product tends to be larger than when they point in perpendicular directions, assuming comparable vector magnitudes. This makes the dot product a convenient way to create a raw compatibility score in this simplified example.
 
@@ -211,16 +197,14 @@ Attention weights are normalized scores that:
 - sum to one for each query;
 - specify the relative contribution of each input embedding to the query's context vector.
 
-For a query at position \(i\), the attention weights are denoted by \(a_{ij}\).
+For a query at position $i$, the attention weights are denoted by $a_{ij}$.
 
 ### Simple sum normalization
 
 A basic normalization idea is to divide each score by the sum of all scores:
 
-\[
-a_j = \frac{e_j}{\sum_k e_k}
-\]
-
+$$a_j = \frac{e_j}{\sum_k e_k}
+$$
 This illustrates the idea of rescaling a set of values so that they add up to one. However, it is not a reliable general method for attention scores: dot products can be negative, and the total can be zero or close to zero. It can also preserve non-trivial proportions for small values when one score is much larger than the rest.
 
 For attention, softmax is the standard choice in this calculation.
@@ -229,23 +213,19 @@ For attention, softmax is the standard choice in this calculation.
 
 The softmax function converts a vector of scores into positive weights that sum to one.
 
-For a score vector \(\mathbf{e}\), the softmax weight for element \(j\) is:
+For a score vector $\mathbf{e}$, the softmax weight for element $j$ is:
 
-\[
-a_j = \frac{\exp(e_j)}{\sum_k \exp(e_k)}
-\]
-
+$$a_j = \frac{\exp(e_j)}{\sum_k \exp(e_k)}
+$$
 The exponential makes every output positive. Dividing by the sum of the exponentials makes the outputs add up to one.
 
 ### Why not simply divide by the sum?
 
 Suppose the scores are:
 
-\[
-[1, 2, 3, 400]
-\]
-
-Direct sum normalization divides by \(406\). The largest value receives most of the weight, but the other values retain non-zero proportions based directly on their original magnitudes.
+$$[1, 2, 3, 400]
+$$
+Direct sum normalization divides by $406$. The largest value receives most of the weight, but the other values retain non-zero proportions based directly on their original magnitudes.
 
 Softmax exponentiates the values before normalization. A very large score can then dominate the distribution, while much smaller scores receive weights close to zero.
 
@@ -253,17 +233,13 @@ Softmax exponentiates the values before normalization. A very large score can th
 
 Computing exponentials of very large numbers can cause numerical overflow. A stable form subtracts the maximum score before exponentiation:
 
-\[
-\operatorname{softmax}(\mathbf{e})_j =
+$$\operatorname{softmax}(\mathbf{e})_j =
 \frac{\exp(e_j - m)}{\sum_k \exp(e_k - m)}
-\]
-
+$$
 where:
 
-\[
-m = \max_k e_k
-\]
-
+$$m = \max_k e_k
+$$
 Subtracting the same constant from every score does not change the final softmax distribution. It reduces the size of the exponentials and helps avoid numerical instability.
 
 In PyTorch, use the built-in implementation:
@@ -287,18 +263,14 @@ For a one-dimensional score vector, `dim=0` applies softmax across its elements.
 
 After calculating the attention weights, combine the input embeddings using a weighted sum.
 
-For query position \(i\):
+For query position $i$:
 
-\[
-\boxed{\mathbf{z}_i = \sum_{j=1}^{n} a_{ij}\mathbf{x}_j}
-\]
-
+$$\boxed{\mathbf{z}_i = \sum_{j=1}^{n} a_{ij}\mathbf{x}_j}
+$$
 For the `journey` query, each input embedding is multiplied by its corresponding attention weight:
 
-\[
-\mathbf{z}_2 = a_{21}\mathbf{x}_1 + a_{22}\mathbf{x}_2 + \cdots + a_{26}\mathbf{x}_6
-\]
-
+$$\mathbf{z}_2 = a_{21}\mathbf{x}_1 + a_{22}\mathbf{x}_2 + \cdots + a_{26}\mathbf{x}_6
+$$
 A token with a larger attention weight contributes more to the resulting context vector. A token with a smaller weight contributes less.
 
 The context vector is an enriched representation: it combines the query's own embedding with information from the other tokens, weighted according to their scores.
@@ -378,62 +350,48 @@ The result is one context vector with three components. The weights describe how
 
 The same calculation can be repeated for every token. Each token becomes a query once, and each query is compared with all input embeddings.
 
-For a sequence with \(n\) tokens, this produces an \(n \times n\) attention-score matrix.
+For a sequence with $n$ tokens, this produces an $n \times n$ attention-score matrix.
 
 ### The attention-score matrix
 
 Let:
 
-\[
-X \in \mathbb{R}^{n \times d}
-\]
-
+$$X \in \mathbb{R}^{n \times d}
+$$
 The score matrix is:
 
-\[
-\boxed{E = XX^T}
-\]
-
+$$\boxed{E = XX^T}
+$$
 Its shape is:
 
-\[
-(n \times d)(d \times n) = n \times n
-\]
-
+$$(n \times d)(d \times n) = n \times n
+$$
 Each element is:
 
-\[
-E_{ij} = \mathbf{x}_i^T\mathbf{x}_j
-\]
-
-- Row \(i\) contains the scores for query token \(i\) against all input tokens.
-- Column \(j\) contains the scores associated with input token \(j\) across all queries.
+$$E_{ij} = \mathbf{x}_i^T\mathbf{x}_j
+$$
+- Row $i$ contains the scores for query token $i$ against all input tokens.
+- Column $j$ contains the scores associated with input token $j$ across all queries.
 
 ### Normalize each row
 
 Apply softmax along the last dimension:
 
-\[
-A = \operatorname{softmax}(E, \text{dim}=-1)
-\]
-
+$$A = \operatorname{softmax}(E, \text{dim}=-1)
+$$
 For a two-dimensional matrix, `dim=-1` refers to the last dimension: the columns. This means each row is normalized independently, so every query's attention weights sum to one.
 
 ### Calculate all context vectors
 
 Multiply the attention-weight matrix by the input embedding matrix:
 
-\[
-\boxed{Z = AX}
-\]
-
+$$\boxed{Z = AX}
+$$
 The dimensions are:
 
-\[
-(n \times n)(n \times d) = n \times d
-\]
-
-Every row of \(Z\) is the context vector for the corresponding token position.
+$$(n \times n)(n \times d) = n \times d
+$$
+Every row of $Z$ is the context vector for the corresponding token position.
 
 ### Complete vectorized PyTorch implementation
 
@@ -474,37 +432,29 @@ The second row of `context_vectors` is the context vector for `journey`, because
 
 The matrix multiplication can be understood one query at a time.
 
-For one query, its attention-weight row has shape \((1, n)\). The input matrix has shape \((n, d)\):
+For one query, its attention-weight row has shape $(1, n)$. The input matrix has shape $(n, d)$:
 
-\[
-(1 \times n)(n \times d) = (1 \times d)
-\]
-
+$$(1 \times n)(n \times d) = (1 \times d)
+$$
 The result is one context vector.
 
-For all queries, the attention-weight matrix has shape \((n, n)\):
+For all queries, the attention-weight matrix has shape $(n, n)$:
 
-\[
-(n \times n)(n \times d) = (n \times d)
-\]
-
-The result contains all \(n\) context vectors.
+$$(n \times n)(n \times d) = (n \times d)
+$$
+The result contains all $n$ context vectors.
 
 ### Why does matrix multiplication produce a weighted sum?
 
-Consider row \(i\) of the attention-weight matrix:
+Consider row $i$ of the attention-weight matrix:
 
-\[
-[a_{i1}, a_{i2}, \ldots, a_{in}]
-\]
+$$[a_{i1}, a_{i2}, \ldots, a_{in}]
+$$
+Multiplying this row by $X$ gives:
 
-Multiplying this row by \(X\) gives:
-
-\[
-a_{i1}\mathbf{x}_1 + a_{i2}\mathbf{x}_2 + \cdots + a_{in}\mathbf{x}_n
-\]
-
-That is exactly the weighted-sum formula for the context vector \(\mathbf{z}_i\).
+$$a_{i1}\mathbf{x}_1 + a_{i2}\mathbf{x}_2 + \cdots + a_{in}\mathbf{x}_n
+$$
+That is exactly the weighted-sum formula for the context vector $\mathbf{z}_i$.
 
 ## 13. Why Matrix Multiplication Is Useful
 
@@ -531,7 +481,7 @@ attention_scores = inputs @ inputs.T
 
 Matrix multiplication calculates the same collection of row-to-row dot products in a compact operation and can take advantage of highly optimized numerical libraries and hardware.
 
-For a query matrix \(X\), the transpose \(X^T\) turns the input rows into columns. The product \(XX^T\) therefore compares every row with every other row.
+For a query matrix $X$, the transpose $X^T$ turns the input rows into columns. The product $XX^T$ therefore compares every row with every other row.
 
 ## 14. Why Trainable Weights Are Needed
 
@@ -561,10 +511,10 @@ This implementation intentionally leaves out important parts of a full transform
 
 | Component | Included here? | Explanation |
 |---|---|---|
-| Input token embeddings | Yes | Supplied as the input matrix \(X\) |
-| Dot-product attention scores | Yes | Computed as \(XX^T\) |
+| Input token embeddings | Yes | Supplied as the input matrix $X$ |
+| Dot-product attention scores | Yes | Computed as $XX^T$ |
 | Softmax attention weights | Yes | Applied row by row |
-| Weighted context vectors | Yes | Computed as \(AX\) |
+| Weighted context vectors | Yes | Computed as $AX$ |
 | Trainable query/key/value projections | No | The original embeddings are used directly |
 | Causal mask | No | Every position can attend to every position in this simplified calculation |
 | Multiple attention heads | No | Only one attention operation is demonstrated |
@@ -643,10 +593,8 @@ assert context_vectors.shape == inputs.shape
 - A context vector is the weighted sum of the input embeddings.
 - For all tokens at once, the calculation is:
 
-  \[
-  E = XX^T, \qquad A = \operatorname{softmax}(E, \text{dim}=-1), \qquad Z = AX
-  \]
-
+  $$  E = XX^T, \qquad A = \operatorname{softmax}(E, \text{dim}=-1), \qquad Z = AX
+  $$
 - Matrix multiplication performs all pairwise score calculations and all weighted sums in compact tensor operations.
 - This simplified form has no trainable projections and therefore cannot learn contextual relationships as flexibly as a trainable attention layer.
 
@@ -664,5 +612,3 @@ assert context_vectors.shape == inputs.shape
 | Attention-weight matrix | A matrix whose rows contain the attention weights for each query |
 | Trainable weights | Parameters learned during training that transform representations |
 | Causal mask | A mask that prevents a position from attending to future positions |
-
-
