@@ -665,6 +665,3 @@ $$
 | Trainable weights | Parameters learned during training that transform representations |
 | Causal mask | A mask that prevents a position from attending to future positions |
 
-## References
-
-- Original source: [Simplified Attention Mechanism — Coded from Scratch in Python | No Trainable Weights](https://youtu.be/eSRhpYLerw4)

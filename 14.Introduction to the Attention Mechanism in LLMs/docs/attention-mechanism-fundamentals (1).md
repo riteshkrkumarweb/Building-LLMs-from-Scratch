@@ -526,12 +526,3 @@ Build understanding in this order:
 
 The goal is to understand the mathematical operations and tensor dimensions behind each stage before relying on a high-level library implementation.
 
-## 20. References
-
-- **Original learning source:** CampusX, *Introduction to the Attention Mechanism in Large Language Models (LLMs)* — [YouTube link](https://youtu.be/XN7sevVxyUM)
-- **Bahdanau, Cho, and Bengio (2014):** [Neural Machine Translation by Jointly Learning to Align and Translate](https://arxiv.org/abs/1409.0473)
-- **Vaswani et al. (2017):** [Attention Is All You Need](https://arxiv.org/abs/1706.03762)
-
----
-
-**Revision principle:** Focus on the problem each mechanism solves, the information it can access, and the way it uses that information. Understanding these differences creates the foundation for implementing attention from scratch.

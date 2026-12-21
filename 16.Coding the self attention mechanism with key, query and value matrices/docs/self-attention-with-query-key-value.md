@@ -847,9 +847,3 @@ $$
 | `nn.Linear` | PyTorch linear transformation layer |
 | Causal mask | A mask that prevents a token from attending to future positions |
 | Multi-head attention | Multiple attention heads operating in parallel |
-
-## References
-
-- Original title: *Coding the Self-Attention Mechanism with Key, Query and Value Matrices*
-- Source: CampusX — Build Large Language Models from Scratch
-- Source URL: https://youtu.be/UjdRN80c6p8
