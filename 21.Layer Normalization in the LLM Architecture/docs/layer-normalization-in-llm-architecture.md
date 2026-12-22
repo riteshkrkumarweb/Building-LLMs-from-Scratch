@@ -570,9 +570,3 @@ For an input tensor shaped `(B, T, D)`:
 | Variance (`σ²`) | Average squared distance from the mean when using population variance. |
 
 ---
-
-## References
-
-- Source transcript: **Layer Normalization in the LLM Architecture**.
-- Source URL: https://2outube.com/watch?v=G3W-LT79LSI
-- Related implementation documentation: [PyTorch `torch.nn.LayerNorm`](https://pytorch.org/docs/stable/generated/torch.nn.LayerNorm.html)
